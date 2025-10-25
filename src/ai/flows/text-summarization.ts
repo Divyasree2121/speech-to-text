@@ -16,7 +16,9 @@ const SummarizeTextInputSchema = z.object({
 });
 export type SummarizeTextInput = z.infer<typeof SummarizeTextInputSchema>;
 
-const SummarizeTextOutputSchema = z.string().describe('The summarized text.');
+const SummarizeTextOutputSchema = z.object({
+  summary: z.string().describe('The summarized text.'),
+});
 export type SummarizeTextOutput = z.infer<typeof SummarizeTextOutputSchema>;
 
 export async function summarizeText(

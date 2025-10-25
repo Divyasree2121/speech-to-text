@@ -16,7 +16,7 @@ export async function handleTranscription(audioDataUri: string) {
 
 export async function handleSummarization(text: string) {
   try {
-    const summary = await summarizeText(text);
+    const { summary } = await summarizeText(text);
     return { summary };
   } catch (e: any) {
     return { error: e.message || 'An unknown error occurred during summarization.' };

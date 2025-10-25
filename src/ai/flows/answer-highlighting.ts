@@ -35,45 +35,16 @@ export async function highlightAnswer(
   return highlightAnswerFlow(input);
 }
 
-const determineContextTool = ai.defineTool({
-  name: 'determineContext',
-  description: 'Determines the appropriate amount of context to include around an answer in a text.',
-  inputSchema: z.object({
-    text: z.string().describe('The text containing the answer.'),
-    question: z.string().describe('The question that the answer addresses.'),
-    answer: z.string().describe('The specific answer found within the text.'),
-  }),
-  outputSchema: z.string().describe('The answer with the determined context.'),
-},
-async (input) => {
-    // This is a placeholder implementation.
-    // In a real application, you might use an LLM to determine the best context.
-    const { text, answer } = input;
-    const answerIndex = text.indexOf(answer);
-
-    if (answerIndex === -1) {
-        return answer;
-    }
-
-    const contextStart = Math.max(0, answerIndex - 100); // 100 characters before
-    const contextEnd = Math.min(text.length, answerIndex + answer.length + 100); // 100 characters after
-
-    return text.substring(contextStart, contextEnd);
-});
-
 const highlightAnswerPrompt = ai.definePrompt({
   name: 'highlightAnswerPrompt',
   input: {schema: HighlightAnswerInputSchema},
   output: {schema: HighlightAnswerOutputSchema},
-  tools: [determineContextTool],
-  prompt: `You are given a transcribed text and a question. Your task is to identify the section in the text that answers the question and highlight it with surrounding context.
+  prompt: `You are given a transcribed text and a question. Your task is to identify the section in the text that answers the question and return that section with some surrounding context.
 
 Transcribed Text: {{{transcribedText}}}
 Question: {{{question}}}
 
-Use the determineContext tool to determine the correct amount of context.
-
-Return the highlighted answer with context.`, 
+Return the highlighted answer with context.`,
 });
 
 const highlightAnswerFlow = ai.defineFlow(
@@ -84,6 +55,9 @@ const highlightAnswerFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await highlightAnswerPrompt(input);
-    return output!;
+    if (!output) {
+      return {highlightedAnswer: ''};
+    }
+    return output;
   }
 );
